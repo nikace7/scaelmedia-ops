@@ -1,0 +1,34 @@
+# This repo's operating manual is versioned (overrides a global ignore of CLAUDE.md)
+!CLAUDE.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+*client_secret*.json
+*credentials*.json
+*.pem
+cloudflared/
+.cloudflared/
+
+# Lead data (real people's data never goes into git)
+leads/
+*.csv
+!scripts/sample_leads.csv
+
+# Quickly / Docker data
+backups/
+*.qbk
+pgdata/
+ollama/
+
+# Logs & Python junk
+logs/
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Commercial copy (sequences, reply scripts, pricing) lives in its own private repo
+private/
