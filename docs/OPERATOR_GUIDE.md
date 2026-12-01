@@ -1,0 +1,153 @@
+# Operator Guide — Scaelmedia Ops, A to Z
+
+Written for someone who has never run Docker or touched DNS. Read it once top to bottom; afterwards use the **Daily routine** section.
+
+---
+
+## 1. What each piece does (plain English)
+
+| Piece | Think of it as | Where it lives | Cost |
+|---|---|---|---|
+| **Outreach domains** (2–3 `.com`s) | Separate "storefronts" that send cold email so `scaelmedia.com` never gets a bad reputation | Cloudflare (DNS) | ~$10–12/yr each |
+| **Google Workspace mailboxes** | The actual email accounts (e.g. `alex@getscaelmedia.com`). Quickly sends *through* them, using Google's servers | Google | ~$7–8.40/mailbox/mo |
+| **Quickly** | The sequencer: holds your leads, sends each step at the right time, stops when someone replies, shows all replies in one inbox ("Unibox") | Docker on your PC | $0 |
+| **PostgreSQL** | Quickly's filing cabinet (database) | Docker on your PC | $0 |
+| **Cloudflare Tunnel** | A private, outbound-only pipe that gives Quickly a public `https://` address so "Sign in with Google" can return to it — without opening your router or revealing your home IP | Docker on your PC + Cloudflare | $0 |
+| **Ollama** | A small AI model running on your PC that labels replies (Interested, OOO, etc.). No API bills, no data leaves your PC | Docker on your PC | $0 |
+| **Python scripts** | Clean lead lists, check DNS, plan capacity | `scripts/` | $0 |
+| **Klaviyo** | **Client work only.** Never used for your own prospecting | Client's account | Client pays |
+
+**Why not just send from my PC directly?** Home internet IPs are on spam blocklists by default (Spamhaus PBL) and ISPs block port 25. Mail from them lands in spam or bounces. We send through Google instead — Quickly only tells Google *what* to send and *when*.
+
+---
+
+## 2. One-time setup order
+
+1. **Install Docker Desktop** (https://www.docker.com/products/docker-desktop/) → run the installer → accept "Use WSL 2" → restart when asked → open Docker Desktop and wait until the bottom-left says **Engine running**.
+2. In Docker Desktop: **Settings (gear icon) → General → tick "Start Docker Desktop when you sign in to your computer"** → Apply.
+3. Follow the README **Quickstart** (creates `.env`, starts Quickly, creates your admin login).
+4. In Quickly: **Settings → turn Test Mode ON.** Leave it on until [ops/prelaunch-gate.md](../ops/prelaunch-gate.md) is fully ticked.
+5. Buy domains + set DNS: [CLOUDFLARE_DNS_SETUP.md](CLOUDFLARE_DNS_SETUP.md).
+6. Tunnel + Google sign-in: [TUNNEL_AND_OAUTH_SETUP.md](TUNNEL_AND_OAUTH_SETUP.md).
+7. Start warmup (Day 1): [WARMUP_28_DAY_PLAYBOOK.md](WARMUP_28_DAY_PLAYBOOK.md).
+8. Set up the AI (section 4 below) and campaigns (section 5) during warmup — in Test Mode.
+
+### Keep the PC awake (critical — sends only happen while it's on)
+Your three send windows cover US, Europe and Asia-Pacific business hours, so across a day the PC will be sending at some point in your night.
+1. Windows **Start → Settings → System → Power & battery** (desktop PCs: **Power**).
+2. Open **Screen, sleep, & hibernate timeouts**.
+3. Set **"When plugged in, put my device to sleep after"** → **Never**. (Screen turning off is fine.)
+4. **Settings → Windows Update → Advanced options → Active hours** → set to the hours you're usually at the PC so updates don't reboot it mid-window. Docker and all containers restart on their own after a reboot once you sign in.
+
+---
+
+## 3. Lead pipeline
+
+```
+leads/raw/your-list.csv  ──►  prep_leads.py  ──►  leads/ready/track-a_americas.csv ... rejected.csv
+```
+
+1. Export leads into `leads/raw/` (create the folder). Column names: see the top of `scripts/prep_leads.py` or copy `scripts/sample_leads.csv`.
+2. Run:
+   ```powershell
+   .venv\Scripts\python scripts/prep_leads.py leads/raw/your-list.csv
+   ```
+3. Read the summary. Open `leads/ready/rejected.csv` if the reject count looks high.
+4. Any row with `needs_review = yes` is in a strict-consent market (Canada, Australia, NZ, Singapore, Denmark, Switzerland) and the email wasn't marked as found on the brand's own website. Check it by hand per [COMPLIANCE_13_MARKETS.md](COMPLIANCE_13_MARKETS.md) or drop those rows. To skip those markets entirely, add `--exclude-tier T3`.
+5. The script keeps **one contact per brand per run** (the founder wins over `info@`). Held-back contacts are in `rejected.csv` as `same_brand_held_for_later`, so you can use them in a later run if the first contact doesn't answer.
+
+What the script does **not** do: connect to mail servers to "verify" mailboxes. That probing from a home IP gets you blocklisted. Quickly's bounce protection plus small daily volumes handle the rest.
+
+---
+
+## 4. Local AI reply classification (Ollama)
+
+1. Start it: `docker compose --profile ai up -d`
+2. Download a small model (one time, ~2 GB):
+   ```powershell
+   docker compose exec ollama ollama pull llama3.2:3b
+   ```
+   (Slow PC or < 8 GB RAM? Use `qwen2.5:1.5b`. Strong PC with 16 GB+? `qwen2.5:7b` is more accurate.)
+3. Quickly → **Settings → AI** → provider **Ollama** → base URL `http://ollama:11434` → model `llama3.2:3b` → Save → use the test/health button. The **System health** page should show the AI provider green.
+
+Quickly's labels vs. our playbook labels (`private/outreach/reply-playbooks.md`):
+
+| Quickly label | Our bucket |
+|---|---|
+| `interested` | Interested / Send Pricing |
+| `wrong_person` | Referral |
+| `not_interested` | Not Now *or* hard No — read it, the AI can't tell "not now" from "never" |
+| `out_of_office` | OOO — Quickly stops the sequence; re-add after their return date |
+| `unsubscribed` | Unsubscribe — confirm they're blocked |
+| `auto_reply` | Ignore |
+
+The AI only sorts. **You read and answer every human reply yourself.**
+
+---
+
+## 5. Quickly campaign setup (do this during warmup, in Test Mode)
+
+### Inboxes
+Quickly → **Inboxes → Connect Gmail** → sign in as each outreach mailbox. For each inbox set the **daily limit** per the ramp in `capacity_planner.py` (starts at 5) and turn on warm-up ramp/jitter if offered.
+
+### Six campaigns (Track × time-zone window)
+| Campaign name | Leads file | Sequence | Campaign timezone | Send window |
+|---|---|---|---|---|
+| A – Americas | `track-a_americas.csv` | track-a-founder-direct | America/Chicago | Mon–Fri 09:00–16:00 |
+| A – UK/EU/MENA | `track-a_emea.csv` | track-a-founder-direct | Europe/London | Mon–Fri 08:30–16:00 |
+| A – APAC | `track-a_apac.csv` | track-a-founder-direct | Australia/Sydney | Mon–Fri 09:30–16:00 |
+| B – Americas | `track-b_americas.csv` | track-b-general-inbox | America/Chicago | Mon–Fri 09:00–16:00 |
+| B – UK/EU/MENA | `track-b_emea.csv` | track-b-general-inbox | Europe/London | Mon–Fri 08:30–16:00 |
+| B – APAC | `track-b_apac.csv` | track-b-general-inbox | Australia/Sydney | Mon–Fri 09:30–16:00 |
+
+Why these zones: Chicago 9–4 lands in business hours from New York to California. London 8:30–4 covers UK/Ireland and lands 9:30–5 in Amsterdam/Stockholm/Oslo/Copenhagen/Zurich (Dubai is later in its day but still within business hours). Sydney 9:30–4 covers Australia/NZ; Singapore gets mornings. If Singapore becomes a big share, make a separate campaign on `Asia/Singapore`.
+
+### Settings for every campaign — check each one
+- **Open tracking: OFF. Click/link tracking: OFF.** (Quickly offers both; we use neither.)
+- **Plain text** body, no HTML template, no images.
+- **Stop on reply: ON.** Stop on bounce: ON.
+- Do **not** add an unsubscribe *link* in step 1 — the opt-out is a line of text ("reply 'no'"). See the sequences.
+- Variants: paste the A/B versions from `private/outreach/sequences/` with **Add Variant**. Quickly does not document spintax, so never paste `{this|that}` — it would be sent literally.
+- Variables used in our copy: `{{greeting}}`, `{{company}}`, `{{founder_ref}}`, `{{niche_hook}}`, `{{first_name}}`. These come from the CSV columns `prep_leads.py` creates.
+- Steps: 4 steps, waits of 3 / 4 / 6 days (see sequence files).
+
+### Test Mode drill (before the gate)
+With Test Mode ON, import `leads/ready` files made from `scripts/sample_leads.csv --skip-mx`, launch a campaign, and check in the campaign view that: variables fill in correctly, no `{{` is left over, sends are scheduled only inside the window, and no tracking is shown.
+
+---
+
+## 6. Daily routine (15–30 minutes)
+
+**Morning (your time)**
+1. Docker Desktop: all containers green (`docker compose ps` should show `running`/`healthy`).
+2. Quickly → **System health**: inbox tokens OK, AI OK.
+3. **Unibox**: answer every human reply within a few hours using `private/outreach/reply-playbooks.md`. Speed wins deals.
+4. Check yesterday's numbers per inbox: sent, bounced, replies. **Pause rules** are in the warmup playbook — a bounce rate over 3% or any spam complaint means stop that inbox today.
+
+**Weekly (Friday, 30 min)**
+1. `.venv\Scripts\python scripts/audit_dns.py` — everything PASS.
+2. Seed test: send one normal email from each outreach inbox to your personal Gmail, Outlook.com and Yahoo — did it land in Inbox?
+3. Blacklist check: https://mxtoolbox.com/blacklists.aspx for each outreach domain.
+4. Google Postmaster Tools: domain reputation (once there's enough volume to show data).
+5. Quickly → Settings → **Backup** (download a copy off the PC as well).
+6. Top up `leads/ready` to cover next week (capacity planner tells you how many).
+
+**Monthly**
+- `docker compose pull` then start command → updates Quickly. Back up first.
+- Delete non-responders older than 12 months from Quickly (privacy hygiene) but keep the unsubscribe/suppression list forever.
+
+---
+
+## 7. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `http://localhost:8000` won't load | Is Docker Desktop running? `docker compose ps`. Then `docker compose logs app --tail 50`. |
+| "POSTGRES_PASSWORD" error on start | You didn't fill `.env`. |
+| Tunnel URL shows Cloudflare **Error 1033** | The tunnel container isn't running: `docker compose --profile tunnel up -d`. |
+| Google says `redirect_uri_mismatch` | The URL in Google Cloud doesn't exactly match `BASE_URL` + `/oauth/google/callback`. See tunnel guide. |
+| Inbox shows token error | Reconnect it in Quickly → Inboxes. |
+| Replies not appearing | Settings → Gmail Sync; check System health; check the PC didn't sleep. |
+| Lots of bounces | Stop the campaign, check that list's source, re-run `prep_leads.py` without `--skip-mx`. |
+
+Never run `docker compose down -v` — `-v` deletes the database.
