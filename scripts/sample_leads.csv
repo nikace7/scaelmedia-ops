@@ -1,0 +1,11 @@
+company,website,niche,country,est_monthly_revenue_usd,last_product_added,klaviyo_detected,first_name,last_name,title,email,email_source
+Northloom Apparel,https://www.northloom.example,Apparel,United States,120000,2026-10-14,yes,Maya,Ortiz,Founder,maya@northloom.example,website
+Harbor & Hops Coffee,harborhops.example,Coffee,UK,65000,2026-09-02,yes,Tom,Fielding,Co-founder,hello@harborhops.example,website
+Kinetic Fuel,kineticfuel.example,Supplements,Australia,90000,2026-11-01,yes,Priya,Raman,CEO,priya@kineticfuel.example,linkedin
+Fjord Active,fjordactive.example,Activewear,Norway,55000,2026-07-20,yes,Erik,Lund,Head of E-commerce,erik.lund@fjordactive.example,website
+Maple Root Wellness,maplerootwellness.example,Wellness,Canada,70000,2026-08-11,yes,,,,info@maplerootwellness.example,website
+Northloom Apparel,northloom.example,Apparel,US,120000,2026-10-14,yes,Maya,Ortiz,Founder,support@northloom.example,website
+Tiny Threads Co,tinythreads.example,Apparel,USA,18000,2026-10-01,yes,Leo,Grant,Founder,leo@tinythreads.example,website
+Old Mill Snacks,oldmillsnacks.example,Snacks,Ireland,80000,2025-11-03,yes,Aoife,Byrne,CMO,aoife@oldmillsnacks.example,website
+Berlin Basics,berlinbasics.example,Apparel,Germany,150000,2026-10-20,yes,Jonas,Weber,CEO,jonas@berlinbasics.example,website
+Coastline Swim,coastlineswim.example,Apparel,New Zealand,60000,2026-09-15,yes,Ruby,Hale,Founder,coastlineswim.founder@gmail.com,website
