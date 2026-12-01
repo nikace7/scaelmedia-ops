@@ -1,0 +1,66 @@
+# Scaelmedia outreach stack — runs on your PC.
+#
+#   docker compose up -d                        -> Quickly + Postgres (UI on http://localhost:8000)
+#   docker compose --profile tunnel up -d       -> + Cloudflare Tunnel (public HTTPS for OAuth callbacks)
+#   docker compose --profile ai up -d           -> + Ollama (local reply classification)
+#   docker compose --profile tunnel --profile ai up -d   -> everything
+#
+# Nothing here opens a router port. Quickly binds to 127.0.0.1 only; the tunnel dials OUT to Cloudflare.
+# There is deliberately NO mail server in this file (no Port 25 sending from a home IP, ever).
+
+name: scaelmedia-ops
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: quickly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: quickly
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quickly -d quickly"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # No "ports:" on purpose — Postgres is reachable only by the app container.
+
+  app:
+    image: azowail/quickly:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://quickly:${POSTGRES_PASSWORD}@db:5432/quickly"
+      QUICKLY_LOCAL_DISK_BACKUPS: "1"
+    ports:
+      - "127.0.0.1:8000:8000"   # localhost only — never 0.0.0.0
+    volumes:
+      - ./backups:/app/backups
+
+  cloudflared:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      - app
+
+  ollama:
+    profiles: ["ai"]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    # No published port: Quickly reaches it at http://ollama:11434 inside the Docker network.
+    # Want to test from Windows too? add:  ports: ["127.0.0.1:11434:11434"]
+
+volumes:
+  pgdata:
+  ollama:
