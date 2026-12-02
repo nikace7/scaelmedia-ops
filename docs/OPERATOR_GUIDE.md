@@ -136,6 +136,8 @@ Wait for ~100 leads in a segment before trusting its rates; with 5–10 leads on
 ### Inboxes
 Quickly → **Inboxes → Connect Gmail** → sign in as each outreach mailbox. For each inbox set the **daily limit** per the ramp in `capacity_planner.py` (starts at 5). **Quickly defaults new inboxes to 50/day, double our hard max of 25, so change it on every inbox you connect** and turn on warm-up ramp/jitter if offered.
 
+Also set **minutes between emails** on each inbox. Quickly's default of 5 puts a whole day's sends in the first half hour of the window, which looks automated. Use roughly *send window in minutes ÷ daily limit*: a 7-hour window at 20/day is about 20 minutes.
+
 ### Six campaigns (Track × time-zone window)
 | Campaign name | Leads file | Sequence | Campaign timezone | Send window |
 |---|---|---|---|---|
@@ -157,6 +159,15 @@ Why these zones: Chicago 9–4 lands in business hours from New York to Californ
 - Variables used in our copy: `{{greeting}}`, `{{company}}`, `{{founder_ref}}`, `{{niche_hook}}`, `{{first_name}}`. These come from the CSV columns `prep_leads.py` creates.
 - Steps: 4 steps, waits of 3 / 4 / 6 days (see sequence files).
 
+### How Quickly times follow-ups
+Checked against Quickly's queue on 2 December 2026.
+- **Waits count sending days, not calendar days.** With Mon–Fri sending, "+3" after a Thursday is the next Tuesday. The 3 / 4 / 6 sequence takes about 3 weeks from step 1 to step 4, not 13 days.
+- **Quickly plans every step when a lead is added.** The campaign view shows all four dates straight away.
+- **Follow-ups never break the daily limit.** If an inbox is already full on a follow-up's date, Quickly moves the follow-up to the next sending day, so its gap stretches. As a rule of thumb, an inbox only starts about *daily limit ÷ 4* new leads a day once follow-ups are flowing. Add more leads than that and the waits drift.
+- **Waits are whole days only.** A wait of 0 sends the next step the same day, as soon as the inbox's minutes-between-emails allows. Use that only for tests, never on real prospects.
+- **Pausing a campaign clears its queue.** Unpausing plans the queue again from that day.
+- **Quickly doesn't know public holidays.** It will send on 25 December if that's a weekday. See the weekly routine.
+
 ### Test Mode drill (before the gate)
 With Test Mode ON, import `leads/ready` files made from `scripts/sample_leads.csv --skip-mx`, launch a campaign, and check in the campaign view that: variables fill in correctly, no `{{` is left over, sends are scheduled only inside the window, and no tracking is shown.
 
@@ -177,6 +188,7 @@ With Test Mode ON, import `leads/ready` files made from `scripts/sample_leads.cs
 4. Google Postmaster Tools: domain reputation (once there's enough volume to show data).
 5. Quickly → Settings → **Backup** (download a copy off the PC as well).
 6. Top up `leads/ready` to cover next week (capacity planner tells you how many). Use Metabase's **Segments** table to put the best-replying niches and countries first.
+7. Holidays: check next week for public holidays in each campaign's region (24–26 Dec, 1 Jan, US Thanksgiving, Easter, bank holidays). Pause that campaign the day before and unpause it after. Steps due in that time move to after the holiday.
 
 **Monthly**
 - `docker compose pull` then start command → updates Quickly. Back up first.
