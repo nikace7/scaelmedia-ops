@@ -27,6 +27,7 @@ Date checked: ________  Checked by: ________
 - [ ] `docker compose ps` → app, db, cloudflared (and ollama) running/healthy
 - [ ] Quickly reachable only via `https://ops.<domain>` behind Cloudflare Access (private window shows the Access login)
 - [ ] Port 8000 bound to 127.0.0.1 (no router port forwarding anywhere)
+- [ ] `BASE_URL` in `.env` is the tunnel address (`https://ops.<domain>`), and a test email's `List-Unsubscribe` header (Gmail → ⋮ → **Show original**) points there, not to `localhost`
 - [ ] `.env` has no blank required values; `.env` and `leads/` are not in any git commit (`git status` clean of them)
 - [ ] Quickly backup taken and copied off the PC
 - [ ] PC sleep disabled when plugged in; Docker starts on sign-in; Windows active hours set
