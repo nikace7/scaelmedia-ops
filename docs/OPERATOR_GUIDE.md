@@ -79,7 +79,8 @@ What the script does **not** do: connect to mail servers to "verify" mailboxes. 
    docker compose exec ollama ollama pull llama3.2:3b
    ```
    (Slow PC or < 8 GB RAM? Use `qwen2.5:1.5b`. Strong PC with 16 GB+? `qwen2.5:7b` is more accurate.)
-3. Quickly → **Settings → AI** → provider **Ollama** → base URL `http://ollama:11434` → model `llama3.2:3b` → Save → use the test/health button. The **System health** page should show the AI provider green.
+3. Quickly → **Settings → AI → Reply classifier** → provider **Ollama (Local)** → model `llama3.2:3b` → API key: type `ollama` (Quickly requires something in the box; Ollama ignores it) → **Test Connection** → then turn it on and Save. There is no server-address box: Quickly finds Ollama through `OLLAMA_HOST` in `docker-compose.yml`. The first test can take up to a minute while the model loads.
+   Quickly only classifies replies that arrive after this is switched on; earlier replies stay unlabelled.
 
 Quickly's labels vs. our playbook labels (`private/outreach/reply-playbooks.md`):
 

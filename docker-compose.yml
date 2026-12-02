@@ -37,6 +37,8 @@ services:
     environment:
       DATABASE_URL: "postgresql+asyncpg://quickly:${POSTGRES_PASSWORD}@db:5432/quickly"
       QUICKLY_LOCAL_DISK_BACKUPS: "1"
+      # Quickly's AI settings have no server-address field; its LLM library reads this.
+      OLLAMA_HOST: "http://ollama:11434"
     ports:
       - "127.0.0.1:8000:8000"   # localhost only — never 0.0.0.0
     volumes:
