@@ -99,7 +99,7 @@ The AI only sorts. **You read and answer every human reply yourself.**
 ## 5. Quickly campaign setup (do this during warmup, in Test Mode)
 
 ### Inboxes
-Quickly → **Inboxes → Connect Gmail** → sign in as each outreach mailbox. For each inbox set the **daily limit** per the ramp in `capacity_planner.py` (starts at 5) and turn on warm-up ramp/jitter if offered.
+Quickly → **Inboxes → Connect Gmail** → sign in as each outreach mailbox. For each inbox set the **daily limit** per the ramp in `capacity_planner.py` (starts at 5). **Quickly defaults new inboxes to 50/day, double our hard max of 25, so change it on every inbox you connect** and turn on warm-up ramp/jitter if offered.
 
 ### Six campaigns (Track × time-zone window)
 | Campaign name | Leads file | Sequence | Campaign timezone | Send window |
