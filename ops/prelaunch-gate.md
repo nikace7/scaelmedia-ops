@@ -56,6 +56,6 @@ Date checked: ________  Checked by: ________
 
 ---
 
-**All ticked → GO:** Quickly → Settings → Test Mode **OFF**. Start only the Track A campaigns for the first 3 days, then add Track B.
+**All ticked → GO:** Test Mode **OFF** ([how](../docs/OPERATOR_GUIDE.md#turning-test-mode-on-or-off)). Start only the Track A campaigns for the first 3 days, then add Track B.
 
 **Any unticked → NO-GO:** fix, then re-run the whole gate.

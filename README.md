@@ -66,7 +66,7 @@ docker compose up -d
 docker compose logs app | Select-String "Setup code"
 ```
 
-Open http://localhost:8000, create the admin account with the setup code, and turn **Test Mode** on. The tunnel, Google OAuth, domains and warmup are covered, in order, in the [operator guide](docs/OPERATOR_GUIDE.md).
+Open http://localhost:8000, create the admin account with the setup code (username: letters, numbers, `-` and `_` only), and turn **Test Mode** on ([how](docs/OPERATOR_GUIDE.md#turning-test-mode-on-or-off); the prebuilt image hides the switch). The tunnel, Google OAuth, domains and warmup are covered, in order, in the [operator guide](docs/OPERATOR_GUIDE.md).
 
 ## Costs
 

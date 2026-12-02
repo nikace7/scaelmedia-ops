@@ -26,7 +26,18 @@ Written for someone who has never run Docker or touched DNS. Read it once top to
 1. **Install Docker Desktop** (https://www.docker.com/products/docker-desktop/) → run the installer → accept "Use WSL 2" → restart when asked → open Docker Desktop and wait until the bottom-left says **Engine running**.
 2. In Docker Desktop: **Settings (gear icon) → General → tick "Start Docker Desktop when you sign in to your computer"** → Apply.
 3. Follow the README **Quickstart** (creates `.env`, starts Quickly, creates your admin login).
-4. In Quickly: **Settings → turn Test Mode ON.** Leave it on until [ops/prelaunch-gate.md](../ops/prelaunch-gate.md) is fully ticked.
+4. **Turn Test Mode ON** (see below). Leave it on until [ops/prelaunch-gate.md](../ops/prelaunch-gate.md) is fully ticked.
+
+### Turning Test Mode on or off
+The prebuilt Quickly image hides the switch (it sits on a **Dev** settings tab that only development installs show), so set it from PowerShell in the `scaelmedia-ops` folder. Use `'true'` for ON, `'false'` for OFF:
+```powershell
+docker compose exec -T db psql -U quickly -d quickly -c "insert into app_setting (key, value) values ('test_mode', 'true') on conflict (key) do update set value = excluded.value"
+```
+Then restart Quickly so it reloads the setting:
+```powershell
+docker compose restart app
+```
+**Settings → System Health** shows whether Test Mode is active. Open and click tracking are per-campaign settings, and both are off by default; check them on every campaign.
 5. Buy domains + set DNS: [CLOUDFLARE_DNS_SETUP.md](CLOUDFLARE_DNS_SETUP.md).
 6. Tunnel + Google sign-in: [TUNNEL_AND_OAUTH_SETUP.md](TUNNEL_AND_OAUTH_SETUP.md).
 7. Start warmup (Day 1): [WARMUP_28_DAY_PLAYBOOK.md](WARMUP_28_DAY_PLAYBOOK.md).
