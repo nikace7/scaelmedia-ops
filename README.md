@@ -11,6 +11,7 @@ flowchart LR
     Q -->|Gmail API / Microsoft Graph<br/>OAuth, no port 25| P[Prospect]
     P -->|reply| Q
     Q --> AI[Ollama, local<br/>reply classification]
+    Q -.read-only.-> MB[Metabase<br/>reply + bounce rates<br/>by segment and step]
     CF[Cloudflare Tunnel + Access] -->|HTTPS for OAuth callbacks,<br/>no open router ports| Q
     DNS[audit_dns.py] -.checks.-> D[Outreach domains<br/>MX, SPF, DKIM, DMARC, 301]
 ```
@@ -19,7 +20,7 @@ flowchart LR
 
 **Infrastructure** ([docker-compose.yml](docker-compose.yml))
 - [Quickly](https://github.com/AbdelftahZowail/Quickly) (MIT, self-hosted sequencer) and PostgreSQL. Quickly listens on `127.0.0.1` only and Postgres isn't published at all.
-- Optional profiles: `tunnel` runs `cloudflared` so Google and Microsoft OAuth can call back over HTTPS without port forwarding, and `ai` runs Ollama for reply classification with no API costs.
+- Optional profiles: `tunnel` runs `cloudflared` so Google and Microsoft OAuth can call back over HTTPS without port forwarding, `ai` runs Ollama for reply classification with no API costs, and `analytics` runs Metabase for reply, positive-reply and bounce rates by niche, country, track, sequence step and inbox. Metabase reads Quickly's database through a login limited to an allowlist of tables, so it never sees OAuth tokens or settings ([queries](ops/metabase/)).
 - No mail server. Mail leaves through Google Workspace or Microsoft 365 APIs, because residential IPs are on the Spamhaus PBL and ISPs block port 25.
 
 **Scripts** ([scripts/](scripts/), Python standard library + `dnspython`)

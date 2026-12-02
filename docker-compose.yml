@@ -3,7 +3,8 @@
 #   docker compose up -d                        -> Quickly + Postgres (UI on http://localhost:8000)
 #   docker compose --profile tunnel up -d       -> + Cloudflare Tunnel (public HTTPS for OAuth callbacks)
 #   docker compose --profile ai up -d           -> + Ollama (local reply classification)
-#   docker compose --profile tunnel --profile ai up -d   -> everything
+#   docker compose --profile analytics up -d    -> + Metabase dashboard (http://localhost:3000)
+#   docker compose --profile tunnel --profile ai --profile analytics up -d   -> everything
 #
 # Nothing here opens a router port. Quickly binds to 127.0.0.1 only; the tunnel dials OUT to Cloudflare.
 # There is deliberately NO mail server in this file (no Port 25 sending from a home IP, ever).
@@ -64,6 +65,27 @@ services:
       - ollama:/root/.ollama
     # No published port: Quickly reaches it at http://ollama:11434 inside the Docker network.
     # Want to test from Windows too? add:  ports: ["127.0.0.1:11434:11434"]
+
+  metabase:
+    profiles: ["analytics"]
+    image: metabase/metabase:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Metabase keeps its own settings and dashboards in a "metabase" database
+      # on the same Postgres (created by scripts/metabase_roles.sql).
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: db
+      MB_DB_PORT: "5432"
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: metabase
+      MB_DB_PASS: ${METABASE_DB_PASSWORD:-}   # ":-" for the same reason as TUNNEL_TOKEN
+      MB_ANON_TRACKING_ENABLED: "false"
+      JAVA_OPTS: "-Xmx1g"
+    ports:
+      - "127.0.0.1:3000:3000"   # localhost only
 
 volumes:
   pgdata:

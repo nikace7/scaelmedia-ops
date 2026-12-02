@@ -97,6 +97,40 @@ The AI only sorts. **You read and answer every human reply yourself.**
 
 ---
 
+## 4b. Outreach dashboard (Metabase)
+
+Quickly reports per campaign. Metabase (free, runs on your PC) adds the breakdowns that tell you **which leads to prioritise**: reply, positive-reply and bounce rates by niche, country, track, send window, compliance tier, sequence step and variant, plus a "hot leads" list and a daily inbox bounce check.
+
+There is **no open or click rate** on purpose: tracking pixels hurt deliverability and Apple Mail fakes opens. Replies are the signal.
+
+**One-time setup**
+1. `.env` needs `METABASE_DB_PASSWORD` and `ANALYTICS_RO_PASSWORD` (two long random strings, see `.env.example`).
+2. Create Metabase's database and its read-only login (safe to re-run). In PowerShell, in the `scaelmedia-ops` folder:
+   ```powershell
+   $e = @{}; Get-Content .env | ForEach-Object { if ($_ -match '^([A-Z_]+)=(.*)$') { $e[$Matches[1]] = $Matches[2] } }; Get-Content scripts/metabase_roles.sql | docker compose exec -T db psql -U quickly -d quickly -v ON_ERROR_STOP=1 -v "mb_pass=$($e.METABASE_DB_PASSWORD)" -v "ro_pass=$($e.ANALYTICS_RO_PASSWORD)"
+   ```
+   You should see `CREATE ROLE`, `CREATE DATABASE` and four `GRANT` lines.
+3. Start it (first download ~500 MB; it takes about a minute to boot):
+   ```powershell
+   docker compose --profile analytics up -d
+   ```
+4. Open http://localhost:3000 → create your Metabase login → at **Add your data** choose **I'll add my data later**.
+5. **Admin settings → Databases → Add database → PostgreSQL**: display name `Quickly`, host `db`, port `5432`, database `quickly`, username `analytics_ro`, password = `ANALYTICS_RO_PASSWORD` from `.env` → Save.
+6. Build the dashboard from the queries in [`ops/metabase/`](../ops/metabase/): **+ New → SQL query** → pick `Quickly` → paste → where the query has `{{since}}`, set that variable's type to **Date** → Save. Then **+ New → Dashboard**, add the questions, and add a **Date picker** filter wired to each question's `since` variable.
+
+The read-only login can see campaigns, leads, sent-email log and replies only. It cannot read Gmail/Microsoft sign-in tokens, Quickly settings or API keys, user logins, or mailbox contents.
+
+**Reading it**
+| Number | Healthy | Act when |
+|---|---|---|
+| Bounce rate | under 2% | over 3% on an inbox → pause that inbox today ("Inbox health" says PAUSE) |
+| Reply rate | 2–5%+ | under 1% after ~200 leads in a segment → change the list or the step-1 copy |
+| Positive share of replies | 30–50% | low → the offer or the audience is off; compare segments |
+
+Wait for ~100 leads in a segment before trusting its rates; with 5–10 leads one reply swings the number by 10–20 points. The test campaign's rows show up too until you delete that campaign in Quickly.
+
+---
+
 ## 5. Quickly campaign setup (do this during warmup, in Test Mode)
 
 ### Inboxes
@@ -134,7 +168,7 @@ With Test Mode ON, import `leads/ready` files made from `scripts/sample_leads.cs
 1. Docker Desktop: all containers green (`docker compose ps` should show `running`/`healthy`).
 2. Quickly → **System health**: inbox tokens OK, AI OK.
 3. **Unibox**: answer every human reply within a few hours using `private/outreach/reply-playbooks.md`. Speed wins deals.
-4. Check yesterday's numbers per inbox: sent, bounced, replies. **Pause rules** are in the warmup playbook — a bounce rate over 3% or any spam complaint means stop that inbox today.
+4. Check yesterday's numbers per inbox: sent, bounced, replies (Metabase → **Outreach performance → Inbox health**). **Pause rules** are in the warmup playbook — a bounce rate over 3% or any spam complaint means stop that inbox today.
 
 **Weekly (Friday, 30 min)**
 1. `.venv\Scripts\python scripts/audit_dns.py` — everything PASS.
@@ -142,7 +176,7 @@ With Test Mode ON, import `leads/ready` files made from `scripts/sample_leads.cs
 3. Blacklist check: https://mxtoolbox.com/blacklists.aspx for each outreach domain.
 4. Google Postmaster Tools: domain reputation (once there's enough volume to show data).
 5. Quickly → Settings → **Backup** (download a copy off the PC as well).
-6. Top up `leads/ready` to cover next week (capacity planner tells you how many).
+6. Top up `leads/ready` to cover next week (capacity planner tells you how many). Use Metabase's **Segments** table to put the best-replying niches and countries first.
 
 **Monthly**
 - `docker compose pull` then start command → updates Quickly. Back up first.

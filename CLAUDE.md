@@ -25,7 +25,8 @@ The owner is a beginner with Docker, DNS, and cloud consoles.
 ## Map of the repo
 | Path | What |
 |---|---|
-| `docker-compose.yml` | Quickly + Postgres; profiles `tunnel` (cloudflared) and `ai` (Ollama) |
+| `docker-compose.yml` | Quickly + Postgres; profiles `tunnel` (cloudflared), `ai` (Ollama), `analytics` (Metabase) |
+| `scripts/metabase_roles.sql` | Creates Metabase's DB and the `analytics_ro` allowlisted read-only login |
 | `scripts/prep_leads.py` | Raw lead CSV -> Quickly-ready CSVs split by Track (A founder / B general inbox) × time-zone bucket |
 | `scripts/audit_dns.py` | MX/SPF/DKIM/DMARC + 301 redirect checker |
 | `scripts/capacity_planner.py` | Ramp schedule + prospect throughput from inbox count |
@@ -34,7 +35,7 @@ The owner is a beginner with Docker, DNS, and cloud consoles.
 | `outreach/` | ICP + niche angles (public) |
 | `private/` | **Git-ignored, own private repo.** Offer + pricing, email sequences, reply scripts |
 | `klaviyo-delivery/` | Client delivery (opted-in Klaviyo work) — fully separate from outreach |
-| `ops/` | Go/No-Go launch gate and post-Client-#1 upgrade roadmap |
+| `ops/` | Go/No-Go launch gate, post-Client-#1 upgrade roadmap, `metabase/` dashboard queries |
 
 ## Working rules
 - After editing anything in `scripts/`: `python scripts/test_scripts.py` must pass.
