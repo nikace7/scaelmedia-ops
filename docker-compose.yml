@@ -29,7 +29,9 @@ services:
     # No "ports:" on purpose — Postgres is reachable only by the app container.
 
   app:
-    image: azowail/quickly:latest
+    # Pinned so a pull never upgrades mid-campaign. To update: read the release notes,
+    # back up (Settings -> Backup), change the tag, then `docker compose pull`.
+    image: azowail/quickly:v2.8.2
     restart: unless-stopped
     depends_on:
       db:
@@ -68,7 +70,7 @@ services:
 
   metabase:
     profiles: ["analytics"]
-    image: metabase/metabase:latest
+    image: metabase/metabase:v0.65.8   # pinned, same reason as Quickly
     restart: unless-stopped
     depends_on:
       db:

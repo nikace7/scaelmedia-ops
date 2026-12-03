@@ -191,7 +191,7 @@ With Test Mode ON, import `leads/ready` files made from `scripts/sample_leads.cs
 7. Holidays: check next week for public holidays in each campaign's region (24–26 Dec, 1 Jan, US Thanksgiving, Easter, bank holidays). Pause that campaign the day before and unpause it after. Steps due in that time move to after the holiday.
 
 **Monthly**
-- `docker compose pull` then start command → updates Quickly. Back up first.
+- Updates: Quickly and Metabase are pinned to exact versions in `docker-compose.yml`, so `docker compose pull` alone changes nothing. To update, back up first, read the release notes, change the version tag, then run `docker compose pull` and the start command. Never update mid-week while campaigns are sending.
 - Delete non-responders older than 12 months from Quickly (privacy hygiene) but keep the unsubscribe/suppression list forever.
 
 ---
