@@ -52,9 +52,14 @@ Without this, anyone who guesses the URL sees your Quickly login page. Access ad
 3. **Add policy**: name `Owner`, Action **Allow**, Include → **Emails** → your personal email. Save.
 4. Login methods: leave **One-time PIN** on. Save the application.
 5. Test in a private window: you should get a Cloudflare "enter your email" screen, then a code by email, then Quickly.
+6. **Let prospects unsubscribe without a login (required).** Every email's unsubscribe link is `https://ops.outreach-domain-1.com/u/<code>`. A prospect can't pass your email-code check, so without this step the link hits a Cloudflare login and the unsubscribe fails.
+   - **Access → Applications → Add an application → Self-hosted**, name `Quickly unsubscribe`.
+   - **Add public hostname**: subdomain `ops`, domain `outreach-domain-1.com`, path `u/*`.
+   - **Add policy**: name `Anyone`, Action **Bypass**, Include → **Everyone**. Save.
+   - Check: in a private window, open `https://ops.outreach-domain-1.com/u/test`. It worked if you see Quickly's own "link not found" page with no Cloudflare login. Then open `https://ops.outreach-domain-1.com` in the same window: it must still ask for the email code. If it doesn't, the path in the bypass app is wrong (it should be `u/*`, not empty).
 
-OAuth still works: Google redirects *your* browser, which already passed Access.
-Only if you later enable Gmail real-time push (Google Pub/Sub): add a second Access application for path `/api/unibox/gmail/push` on the same hostname with a **Bypass → Everyone** policy, because Google's servers can't log in.
+OAuth still works: Google and Microsoft redirect *your* browser, which already passed Access.
+Only if you later turn on real-time sync, add the same kind of **Bypass → Everyone** application for the path the provider calls, because their servers can't log in: `api/unibox/gmail/push` for Gmail push (Google Pub/Sub), `api/office365/graph-webhook/notifications` for Microsoft.
 
 ---
 

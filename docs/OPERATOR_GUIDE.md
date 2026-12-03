@@ -155,6 +155,7 @@ Why these zones: Chicago 9–4 lands in business hours from New York to Californ
 - **Plain text** body, no HTML template, no images.
 - **Stop on reply: ON.** Stop on bounce: ON.
 - Do **not** add an unsubscribe *link* in step 1 — the opt-out is a line of text ("reply 'no'"). See the sequences.
+- **Unsubscribe header: ON. One-click unsubscribe: OFF.** The header is hidden in the email; Gmail and Outlook turn it into their own "Unsubscribe" button. Quickly v2.8.2 only answers that link when it is opened in a browser. The one-click version (Gmail calls the link in the background) gets an error back, so leaving one-click on makes the button fail and the prospect hits "Report spam" instead. Re-test after any Quickly update: `curl.exe -X POST https://ops.<domain>/u/test` should answer 404, not 405.
 - Variants: paste the A/B versions from `private/outreach/sequences/` with **Add Variant**. Quickly does not document spintax, so never paste `{this|that}` — it would be sent literally.
 - Variables used in our copy: `{{greeting}}`, `{{company}}`, `{{founder_ref}}`, `{{niche_hook}}`, `{{first_name}}`. These come from the CSV columns `prep_leads.py` creates.
 - Steps: 4 steps, waits of 3 / 4 / 6 days (see sequence files).
