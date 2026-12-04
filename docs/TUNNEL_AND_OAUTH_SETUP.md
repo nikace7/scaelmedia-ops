@@ -97,7 +97,7 @@ If you see **"Access blocked: admin_policy_enforced"**: admin.google.com → **S
 ## Part D — Microsoft 365 inboxes (only if you use them)
 
 1. https://entra.microsoft.com → **Applications → App registrations → New registration**. Name `Scaelmedia Quickly`; Supported account types: **Accounts in this organizational directory only**; Redirect URI: platform **Web**, `https://ops.outreach-domain-1.com/oauth/office365/callback` → Register.
-2. **Authentication → Add URI** → `https://ops.outreach-domain-1.com/oauth/app/office365/callback` → Save.
+2. **Authentication → Add URI** → `https://ops.outreach-domain-1.com/oauth/app/microsoft/callback` (for "Sign in with Microsoft" on Quickly's login page; note `microsoft`, not `office365`) → Save.
 3. **Certificates & secrets → New client secret** → 24 months → copy the **Value** immediately.
 4. **API permissions → Add a permission → Microsoft Graph → Delegated** → add `Mail.Send`, `Mail.ReadWrite`, `offline_access`, `User.Read` → **Grant admin consent**.
 5. `.env`: `OFFICE365_CLIENT_ID` = Application (client) ID, `OFFICE365_CLIENT_SECRET` = the secret Value, `OFFICE365_TENANT_ID` = Directory (tenant) ID. Restart as above, then Quickly → Inboxes → Connect Office 365.
