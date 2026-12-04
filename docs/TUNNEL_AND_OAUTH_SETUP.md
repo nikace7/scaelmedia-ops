@@ -52,9 +52,14 @@ Without this, anyone who guesses the URL sees your Quickly login page. Access ad
 3. **Add policy**: name `Owner`, Action **Allow**, Include → **Emails** → your personal email. Save.
 4. Login methods: leave **One-time PIN** on. Save the application.
 5. Test in a private window: you should get a Cloudflare "enter your email" screen, then a code by email, then Quickly.
+6. **Let prospects unsubscribe without a login (required).** Every email's unsubscribe link is `https://ops.outreach-domain-1.com/u/<code>`. A prospect can't pass your email-code check, so without this step the link hits a Cloudflare login and the unsubscribe fails.
+   - **Access → Applications → Add an application → Self-hosted**, name `Quickly unsubscribe`.
+   - **Add public hostname**: subdomain `ops`, domain `outreach-domain-1.com`, path `u/*`.
+   - **Add policy**: name `Anyone`, Action **Bypass**, Include → **Everyone**. Save.
+   - Check: in a private window, open `https://ops.outreach-domain-1.com/u/test`. It worked if you see Quickly's own "link not found" page with no Cloudflare login. Then open `https://ops.outreach-domain-1.com` in the same window: it must still ask for the email code. If it doesn't, the path in the bypass app is wrong (it should be `u/*`, not empty).
 
-OAuth still works: Google redirects *your* browser, which already passed Access.
-Only if you later enable Gmail real-time push (Google Pub/Sub): add a second Access application for path `/api/unibox/gmail/push` on the same hostname with a **Bypass → Everyone** policy, because Google's servers can't log in.
+OAuth still works: Google and Microsoft redirect *your* browser, which already passed Access.
+Only if you later turn on real-time sync, add the same kind of **Bypass → Everyone** application for the path the provider calls, because their servers can't log in: `api/unibox/gmail/push` for Gmail push (Google Pub/Sub), `api/office365/graph-webhook/notifications` for Microsoft.
 
 ---
 
@@ -92,7 +97,7 @@ If you see **"Access blocked: admin_policy_enforced"**: admin.google.com → **S
 ## Part D — Microsoft 365 inboxes (only if you use them)
 
 1. https://entra.microsoft.com → **Applications → App registrations → New registration**. Name `Scaelmedia Quickly`; Supported account types: **Accounts in this organizational directory only**; Redirect URI: platform **Web**, `https://ops.outreach-domain-1.com/oauth/office365/callback` → Register.
-2. **Authentication → Add URI** → `https://ops.outreach-domain-1.com/oauth/app/office365/callback` → Save.
+2. **Authentication → Add URI** → `https://ops.outreach-domain-1.com/oauth/app/microsoft/callback` (for "Sign in with Microsoft" on Quickly's login page; note `microsoft`, not `office365`) → Save.
 3. **Certificates & secrets → New client secret** → 24 months → copy the **Value** immediately.
 4. **API permissions → Add a permission → Microsoft Graph → Delegated** → add `Mail.Send`, `Mail.ReadWrite`, `offline_access`, `User.Read` → **Grant admin consent**.
 5. `.env`: `OFFICE365_CLIENT_ID` = Application (client) ID, `OFFICE365_CLIENT_SECRET` = the secret Value, `OFFICE365_TENANT_ID` = Directory (tenant) ID. Restart as above, then Quickly → Inboxes → Connect Office 365.
