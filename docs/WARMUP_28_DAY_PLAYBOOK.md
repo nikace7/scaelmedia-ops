@@ -6,6 +6,25 @@ New domains and mailboxes have no reputation. Warmup builds it with low, steady,
 
 ---
 
+## Current setup (started 2026-12-05)
+
+All 9 Microsoft 365 inboxes warm in **Instantly warmup pools**. Instantly is used for warmup only: no campaigns, no leads, no agents there. Quickly is the only cold sender.
+
+| Instantly workspace | Inboxes | Ends |
+|---|---|---|
+| Partner's paid workspace | nischal@ on all 3 domains, niks@scaelmediahq.com | Ask partner |
+| Free trial #1 | niks@getscaelmedia.com, niks@tryscaelmedia.com | ~2026-12-19 |
+| Free trial #2 | nikesh@getscaelmedia.com, nikesh@scaelmediahq.com | ~2026-12-19 |
+| Free trial #3 | nikesh@tryscaelmedia.com | ~2026-12-19 |
+
+Each trial allows 2 mailboxes, lasts 14 days, then the workspace is deleted. Warmup defaults are +1/day, a 10/day cap and a 30% reply rate.
+
+- **By 2026-12-18:** decide how days 15–21 get covered. Options: Instantly Growth ($47/mo) for one workspace, or manual peer warmup (below) for the 5 trial inboxes.
+- **2026-12-26 (Day 21):** run [ops/prelaunch-gate.md](../ops/prelaunch-gate.md). Test Mode stays ON until every box is ticked.
+- **Reconnecting a mailbox:** Instantly's Microsoft app already has tenant consent. Let Microsoft's "Stay signed in?" page finish before closing the tab, or the connect silently fails.
+
+---
+
 ## Your three $0 warmup sources
 
 | Source | What it is | Use for |
