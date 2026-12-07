@@ -27,7 +27,7 @@ Date checked: ________  Checked by: ________
 - [ ] `docker compose ps` → app, db, cloudflared (and ollama) running/healthy
 - [ ] Quickly reachable only via `https://ops.<domain>` behind Cloudflare Access (private window shows the Access login)
 - [ ] Port 8000 bound to 127.0.0.1 (no router port forwarding anywhere)
-- [ ] `BASE_URL` in `.env` is the tunnel address (`https://ops.<domain>`), and a test email's `List-Unsubscribe` header (Gmail → ⋮ → **Show original**) points there, not to `localhost`
+- [ ] `BASE_URL` in `.env` is the tunnel address (`https://ops.<domain>`), and a test email's `List-Unsubscribe` header (Gmail → ⋮ → **Show original**) points there, not to `localhost`, and opening that link in a private window shows Quickly's unsubscribe page, not a Cloudflare login (bypass app, tunnel guide Part B step 6)
 - [ ] `.env` has no blank required values; `.env` and `leads/` are not in any git commit (`git status` clean of them)
 - [ ] Quickly backup taken and copied off the PC
 - [ ] PC sleep disabled when plugged in; Docker starts on sign-in; Windows active hours set
@@ -39,6 +39,7 @@ Date checked: ________  Checked by: ________
 - [ ] Every email < 125 words; opt-out line in every step; `[Your name]` and `[Postal address]` replaced
 - [ ] Variants entered via Add Variant — no raw `{a|b}` spintax, no leftover `{{` in previews
 - [ ] Stop on reply ON; stop on bounce ON
+- [ ] Unsubscribe header ON, one-click unsubscribe OFF (Operator Guide §5 explains why)
 - [ ] Campaign timezone + Mon–Fri send window set per Operator Guide §5
 - [ ] Per-inbox daily limit = **5** (soft launch), never above 25
 - [ ] Test Mode drill passed (variables fill, schedule inside window)
